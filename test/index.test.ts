@@ -165,6 +165,17 @@ describe("confbox", () => {
       });
     }
 
+    it("does not throw when a root replacer drops a CRLF value", () => {
+      const replacer = () => undefined;
+      for (const [parse, stringify] of [
+        [confbox.parseJSON, confbox.stringifyJSON],
+        [confbox.parseJSON5, confbox.stringifyJSON5],
+      ] as const) {
+        const value = parse('{\r\n  "a": 1\r\n}\r\n');
+        expect(() => stringify(value, { replacer })).not.toThrow();
+      }
+    });
+
     it("uses LF for values that were not parsed", () => {
       expect(confbox.stringifyJSON({ a: [1, 2] })).not.toContain("\r");
     });

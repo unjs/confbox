@@ -98,9 +98,10 @@ function detectNewline(text: string): "\r\n" | undefined {
 
 /**
  * Converts the line endings of serializer output (which always uses `\n`) to `newline`.
+ * Non-string output (e.g. `undefined` from a root replacer) is returned as-is.
  */
 export function withNewline(str: string, newline: string): string {
-  return newline === "\n" ? str : str.replace(/\r?\n/g, newline);
+  return newline === "\n" || typeof str !== "string" ? str : str.replace(/\r?\n/g, newline);
 }
 
 export function storeFormat(text: string, obj: any, opts?: FormatOptions): void {
