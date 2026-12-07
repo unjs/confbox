@@ -27,7 +27,11 @@ export function parseJSON5<T = unknown>(text: string, options?: JSON5ParseOption
  */
 export function stringifyJSON5(value: any, options?: JSON5StringifyOptions): string {
   const format = getFormat(value, options);
-  const str = stringify(value, options?.replacer, format.indent);
+  const str = stringify(value, {
+    replacer: options?.replacer,
+    space: options?.space ?? format.indent,
+    quote: options?.quote,
+  });
   return format.whitespace.start + str + format.whitespace.end;
 }
 
