@@ -14,6 +14,12 @@ describe("confbox", () => {
         fixtures.json5.replace(/\s*\/\/.*/g, ""),
       );
     });
+
+    it("stringify with space and quote", () => {
+      expect(confbox.stringifyJSON5({ a: "b" }, { space: 4, quote: '"' })).toBe(
+        '{\n    a: "b",\n}',
+      );
+    });
   });
 
   describe("jsonc", () => {
