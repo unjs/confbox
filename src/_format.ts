@@ -35,6 +35,7 @@ export interface FormatOptions {
 }
 
 const ftmSymbol = Symbol.for("__confbox_fmt__");
+const formatMap = new WeakMap<object, FormatInfo>();
 
 // Note: `\s` matches `U+FEFF`, so a leading BOM is captured (and later restored) as whitespace.
 const WhitespaceStartRe = /^(\s+)/;
@@ -92,11 +93,17 @@ export function storeFormat(text: string, obj: any, opts?: FormatOptions): void 
     return;
   }
 
+  const format = detectFormat(text, opts);
+  if (!Object.isExtensible(obj)) {
+    formatMap.set(obj, format);
+    return;
+  }
+
   Object.defineProperty(obj, ftmSymbol, {
     enumerable: false,
     configurable: true,
     writable: true,
-    value: detectFormat(text, opts),
+    value: format,
   });
 }
 
@@ -107,10 +114,15 @@ export function getFormat(
   indent: string | number | undefined;
   whitespace: { start: string; end: string };
 } {
-  if (!obj || typeof obj !== "object" || !(ftmSymbol in obj)) {
+  if (!obj || typeof obj !== "object") {
     return { indent: opts?.indent ?? 2, whitespace: { start: "", end: "" } };
   }
-  const format = obj[ftmSymbol] as FormatInfo;
+
+  const format = formatMap.get(obj) ?? (obj[ftmSymbol] as FormatInfo | undefined);
+  if (!format) {
+    return { indent: opts?.indent ?? 2, whitespace: { start: "", end: "" } };
+  }
+
   // `0` and `""` are valid explicit requests for minified output, so only `undefined` falls back
   // to the parse-time indent, then to the detected one. This matches `detectFormat`, which also
   // tests for `undefined`. Without a sample (`preserveIndentation: false`), use the default.

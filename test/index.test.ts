@@ -102,6 +102,16 @@ describe("confbox", () => {
     it("stringify from raw object", () => {
       expect(confbox.stringifyJSON(JSON.parse(fixtures.json))).toBe(fixtures.json.trim());
     });
+
+    it("preserves formatting when a reviver freezes the root object", () => {
+      const text = '{\n    "items": 1\n}\n';
+      const value = confbox.parseJSON(text, {
+        reviver: (key, value) => (key === "" ? Object.freeze(value) : value),
+      });
+
+      expect(Object.isFrozen(value)).toBe(true);
+      expect(confbox.stringifyJSON(value)).toBe(text);
+    });
   });
 
   describe("bom", () => {
