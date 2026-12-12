@@ -102,6 +102,16 @@ describe("confbox", () => {
     it("stringify from raw object", () => {
       expect(confbox.stringifyJSON(JSON.parse(fixtures.json))).toBe(fixtures.json.trim());
     });
+
+    it("parse with a reviver that freezes the root", () => {
+      const reviver = (key: string, value: any) => (key === "" ? Object.freeze(value) : value);
+      const obj = confbox.parseJSON<any>('{"items":[1,2]}', { reviver });
+      expect(Object.isFrozen(obj)).toBe(true);
+      expect(obj).toEqual({ items: [1, 2] });
+      // Format metadata cannot be attached to a frozen root, so stringifying
+      // falls back to the default formatting instead of throwing.
+      expect(confbox.stringifyJSON(obj)).toBe('{\n  "items": [\n    1,\n    2\n  ]\n}');
+    });
   });
 
   describe("bom", () => {
