@@ -228,6 +228,16 @@ describe("confbox", () => {
         '{"a":1}',
       );
     });
+
+    it("json handles a reviver returning a frozen root without throwing and preserves format", () => {
+      const text = '{\n    "items": [\n        1,\n        2\n    ]\n}\n';
+      const parsed = confbox.parseJSON(text, {
+        reviver: (key, value) => (key === "" ? Object.freeze(value) : value),
+      });
+      expect(Object.isFrozen(parsed)).toBe(true);
+      expect(parsed).toEqual({ items: [1, 2] });
+      expect(confbox.stringifyJSON(parsed)).toBe(text);
+    });
   });
 
   describe("ini", () => {

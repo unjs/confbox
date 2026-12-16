@@ -87,8 +87,16 @@ export function detectFormat(text: string, opts: FormatOptions = {}): FormatInfo
   };
 }
 
+const nonExtensibleFormats = new WeakMap<object, FormatInfo>();
+
 export function storeFormat(text: string, obj: any, opts?: FormatOptions): void {
   if (!obj || typeof obj !== "object") {
+    return;
+  }
+
+  const format = detectFormat(text, opts);
+  if (!Object.isExtensible(obj)) {
+    nonExtensibleFormats.set(obj, format);
     return;
   }
 
@@ -96,7 +104,7 @@ export function storeFormat(text: string, obj: any, opts?: FormatOptions): void 
     enumerable: false,
     configurable: true,
     writable: true,
-    value: detectFormat(text, opts),
+    value: format,
   });
 }
 
@@ -107,10 +115,15 @@ export function getFormat(
   indent: string | number | undefined;
   whitespace: { start: string; end: string };
 } {
-  if (!obj || typeof obj !== "object" || !(ftmSymbol in obj)) {
+  if (!obj || typeof obj !== "object") {
     return { indent: opts?.indent ?? 2, whitespace: { start: "", end: "" } };
   }
-  const format = obj[ftmSymbol] as FormatInfo;
+  const format = (ftmSymbol in obj ? obj[ftmSymbol] : nonExtensibleFormats.get(obj)) as
+    | FormatInfo
+    | undefined;
+  if (!format) {
+    return { indent: opts?.indent ?? 2, whitespace: { start: "", end: "" } };
+  }
   // `0` and `""` are valid explicit requests for minified output, so only `undefined` falls back
   // to the parse-time indent, then to the detected one. This matches `detectFormat`, which also
   // tests for `undefined`. Without a sample (`preserveIndentation: false`), use the default.
