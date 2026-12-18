@@ -33,6 +33,11 @@ describe("confbox", () => {
         b: [1, 2],
       });
       expect(() => confbox.parseJSONC('{"a": 1,}', { allowTrailingComma: false })).toThrow();
+      // A comma directly after an opening bracket is not a trailing comma:
+      expect(() => confbox.parseJSONC("[,]")).toThrow();
+      expect(() => confbox.parseJSONC("{,}")).toThrow();
+      expect(() => confbox.parseJSONC('{"a": [ , ]}')).toThrow();
+      expect(confbox.parseJSONC('{"a": "[,]"}')).toEqual({ a: "[,]" });
     });
   });
 

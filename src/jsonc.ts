@@ -18,15 +18,50 @@ import { stringifyJSON } from "./json";
  * @returns The JavaScript value converted from the JSONC string.
  */
 export function parseJSONC<T = unknown>(text: string, options?: JSONCParseOptions): T {
-  const obj = JSON.parse(
-    stripJSONComments(stripBOM(text), {
-      // JSONC allows trailing commas by default (as in node-jsonc-parser);
-      // only an explicit `allowTrailingComma: false` rejects them.
-      trailingCommas: options?.allowTrailingComma ?? true,
-    }),
-  );
+  // JSONC allows trailing commas by default (as in node-jsonc-parser);
+  // only an explicit `allowTrailingComma: false` rejects them.
+  const allowTrailingComma = options?.allowTrailingComma ?? true;
+  const withoutComments = stripJSONComments(stripBOM(text), {
+    trailingCommas: false,
+  });
+  if (allowTrailingComma) {
+    // strip-json-comments also drops a comma that directly follows an
+    // opening bracket (e.g. `[,]` or `{,}`), which is not a trailing
+    // comma and must stay invalid, so check before stripping those.
+    assertNoLeadingComma(withoutComments);
+  }
+  const stripped = allowTrailingComma
+    ? stripJSONComments(withoutComments, { trailingCommas: true })
+    : withoutComments;
+  const obj = JSON.parse(stripped);
   storeFormat(text, obj, options);
   return obj as T;
+}
+
+function assertNoLeadingComma(text: string): void {
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (inString) {
+      if (char === "\\") {
+        i++;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+    } else if (char === "[" || char === "{") {
+      let j = i + 1;
+      while (j < text.length && /\s/.test(text[j]!)) {
+        j++;
+      }
+      if (text[j] === ",") {
+        throw new SyntaxError(`Unexpected token ',' in JSONC at position ${j}`);
+      }
+    }
+  }
 }
 
 /**
