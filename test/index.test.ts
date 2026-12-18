@@ -26,6 +26,14 @@ describe("confbox", () => {
         fixtures.jsonc.replace(/\s*\/\/.*/g, ""),
       );
     });
+
+    it("parse trailing commas by default", () => {
+      expect(confbox.parseJSONC('{\n  "a": 1,\n  "b": [1, 2,],\n}\n')).toEqual({
+        a: 1,
+        b: [1, 2],
+      });
+      expect(() => confbox.parseJSONC('{"a": 1,}', { allowTrailingComma: false })).toThrow();
+    });
   });
 
   describe("toml", () => {

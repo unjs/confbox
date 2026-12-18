@@ -20,7 +20,9 @@ import { stringifyJSON } from "./json";
 export function parseJSONC<T = unknown>(text: string, options?: JSONCParseOptions): T {
   const obj = JSON.parse(
     stripJSONComments(stripBOM(text), {
-      trailingCommas: options?.allowTrailingComma,
+      // JSONC allows trailing commas by default (as in node-jsonc-parser);
+      // only an explicit `allowTrailingComma: false` rejects them.
+      trailingCommas: options?.allowTrailingComma ?? true,
     }),
   );
   storeFormat(text, obj, options);
