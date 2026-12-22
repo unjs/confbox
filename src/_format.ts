@@ -88,7 +88,9 @@ export function detectFormat(text: string, opts: FormatOptions = {}): FormatInfo
 }
 
 export function storeFormat(text: string, obj: any, opts?: FormatOptions): void {
-  if (!obj || typeof obj !== "object") {
+  // A reviver can return a frozen or sealed root. Format preservation is
+  // best-effort there, since the metadata property cannot be attached.
+  if (!obj || typeof obj !== "object" || !Object.isExtensible(obj)) {
     return;
   }
 

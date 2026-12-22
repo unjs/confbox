@@ -102,6 +102,16 @@ describe("confbox", () => {
     it("stringify from raw object", () => {
       expect(confbox.stringifyJSON(JSON.parse(fixtures.json))).toBe(fixtures.json.trim());
     });
+
+    it("parse with a reviver that freezes the root", () => {
+      for (const lock of [Object.freeze, Object.seal, Object.preventExtensions]) {
+        const reviver = (key: string, value: any) => (key === "" ? lock(value) : value);
+        const obj = confbox.parseJSON<{ items: number[] }>('{"items":[1,2]}', { reviver });
+        expect(obj).toEqual({ items: [1, 2] });
+        expect(Object.isExtensible(obj)).toBe(false);
+        expect(confbox.stringifyJSON(obj)).toBe('{\n  "items": [\n    1,\n    2\n  ]\n}');
+      }
+    });
   });
 
   describe("bom", () => {
