@@ -45,6 +45,12 @@ export function stringifyYAML(value: any, options?: YAMLStringifyOptions): strin
     // A flat document has no indentation to detect, but YAML needs a non-zero indent for nesting.
     indent: options?.indent || detectedIndent || 2,
   });
+  // A space before the serializer's final newline can belong to a block scalar.
+  // Keep it, and do not also append the whitespace captured from the original text.
+  const withoutFinalNewline = str.endsWith("\n") ? str.slice(0, -1) : str;
+  if (withoutFinalNewline.trimEnd() !== withoutFinalNewline) {
+    return format.whitespace.start + str;
+  }
   return format.whitespace.start + str.trim() + format.whitespace.end;
 }
 
