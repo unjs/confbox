@@ -56,6 +56,24 @@ describe("confbox", () => {
       );
     });
 
+    it("preserves trailing spaces in a final YAML block scalar", () => {
+      const value = { message: "line\n " };
+      expect(confbox.parseYAML(confbox.stringifyYAML(value))).toEqual(value);
+    });
+
+    it("does not append a parsed block scalar's trailing spaces twice", () => {
+      const input = "\nmessage: |-\n  line\n   \n";
+      const value = confbox.parseYAML(input);
+      expect(value).toEqual({ message: "line\n " });
+      expect(confbox.stringifyYAML(value)).toBe(input);
+      expect(confbox.parseYAML(confbox.stringifyYAML(value))).toEqual(value);
+    });
+
+    it("preserves trailing spaces in nested YAML sequence items", () => {
+      const value = { commands: ["hello", "line\n  "] };
+      expect(confbox.parseYAML(confbox.stringifyYAML(value))).toEqual(value);
+    });
+
     it("stringify nested values added to a flat document", () => {
       const obj = confbox.parseYAML<any>("a: 1\n");
       obj.b = { c: [1, 2] };
