@@ -85,6 +85,14 @@ describe("confbox", () => {
       expect(confbox.parseYAML(input)).toEqual({ meta: { a: 1 } });
     });
 
+    it("stringify keeps a final multiline line containing only spaces", () => {
+      const input = { message: "line\n " };
+      const str = confbox.stringifyYAML(input);
+      expect(confbox.parseYAML(str)).toEqual(input);
+      const nested = { items: ["line\n  "] };
+      expect(confbox.parseYAML(confbox.stringifyYAML(nested))).toEqual(nested);
+    });
+
     it("throws YAMLException", () => {
       expect(() => confbox.parseYAML("a: 1\na: 2")).toThrow(confboxYaml.YAMLException);
     });
