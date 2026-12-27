@@ -45,7 +45,9 @@ export function stringifyYAML(value: any, options?: YAMLStringifyOptions): strin
     // A flat document has no indentation to detect, but YAML needs a non-zero indent for nesting.
     indent: options?.indent || detectedIndent || 2,
   });
-  return format.whitespace.start + str.trim() + format.whitespace.end;
+  // Only drop the document-terminating newline: trim() would also eat a final
+  // block-scalar line that contains nothing but spaces (#122).
+  return format.whitespace.start + str.replace(/\n$/, "") + format.whitespace.end;
 }
 
 /**
