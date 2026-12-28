@@ -45,7 +45,7 @@
     "@vitest/coverage-v8": "^5.0.5",
     "automd": "^0.4.3",
     "changelogen": "^0.6.2",
-    "detect-indent": "^7.0.2",
+    "detect-indent": "^8.0.0",
     "ini": "^7.0.0",
     "jiti": "^2.7.0",
     "js-toml": "^2.0.1",
